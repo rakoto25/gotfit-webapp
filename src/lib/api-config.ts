@@ -121,6 +121,49 @@ export function getApiOriginUrl(apiBaseUrl = API_TARGET_BASE_URL): string {
 export const API_ORIGIN_URL =
   getApiOriginUrl(API_TARGET_BASE_URL) || DEFAULT_API_ORIGIN_URL;
 
+function getLegacyProfileMediaPath(value: string): string {
+  let normalizedPath = value;
+
+  if (isProtocolRelativeUrl(normalizedPath)) {
+    normalizedPath = `https:${normalizedPath}`;
+  }
+
+  if (isAbsoluteUrl(normalizedPath)) {
+    try {
+      const mediaUrl = new URL(normalizedPath);
+      const apiOrigin = new URL(API_ORIGIN_URL).origin;
+
+      if (mediaUrl.origin !== apiOrigin) {
+        return "";
+      }
+
+      normalizedPath = mediaUrl.pathname;
+    } catch {
+      return "";
+    }
+  }
+
+  normalizedPath = removeLeadingSlashes(normalizedPath);
+
+  if (normalizedPath.startsWith("storage/")) {
+    normalizedPath = normalizedPath.slice("storage/".length);
+  }
+
+  return /^(profiles|covers)\/[^?#]+$/i.test(normalizedPath)
+    ? normalizedPath
+    : "";
+}
+
+function getProfileMediaUrl(value: string): string {
+  const mediaPath = getLegacyProfileMediaPath(value);
+
+  if (!mediaPath) {
+    return "";
+  }
+
+  return `${removeTrailingSlashes(API_TARGET_BASE_URL)}/media/${mediaPath}`;
+}
+
 export function getApiUrl(
   endpoint?: string | null
 ): string {
@@ -155,6 +198,12 @@ export function getAssetUrl(
     return "";
   }
 
+  const profileMediaUrl = getProfileMediaUrl(cleanUrl);
+
+  if (profileMediaUrl) {
+    return profileMediaUrl;
+  }
+
   if (
     isAbsoluteUrl(cleanUrl) ||
     isDataUrl(cleanUrl) ||
@@ -186,6 +235,12 @@ export function getStorageAssetUrl(
 
   if (!cleanPath) {
     return "";
+  }
+
+  const profileMediaUrl = getProfileMediaUrl(cleanPath);
+
+  if (profileMediaUrl) {
+    return profileMediaUrl;
   }
 
   if (
