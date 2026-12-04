@@ -47,8 +47,8 @@ import {
 
 const sortOptions = [
   { label: "Recommandés", value: "recommended" },
-  { label: "Mieux notés", value: "rating" },
-  { label: "Nom A-Z", value: "name" },
+  { label: "Les mieux notés", value: "rating" },
+  { label: "Nom : A à Z", value: "name" },
   { label: "Expérience", value: "experience" },
 ];
 
@@ -78,7 +78,7 @@ async function fetchJson<T>(endpoint: string, headers: HeadersInit): Promise<T> 
       cache: "no-store",
     });
   } catch {
-    throw new Error(getNetworkErrorMessage("charger les intervenants"));
+    throw new Error(getNetworkErrorMessage("charger les profils"));
   }
 
   const payload = (await response.json().catch(() => null)) as T | null;
@@ -89,7 +89,10 @@ async function fetchJson<T>(endpoint: string, headers: HeadersInit): Promise<T> 
         ? (payload as { message?: string }).message
         : undefined;
 
-    throw new Error(message || `Erreur API intervenants : ${response.status}`);
+    throw new Error(
+      message ||
+        `Impossible de charger les profils pour le moment (code ${response.status}).`
+    );
   }
 
   return payload as T;
@@ -144,7 +147,7 @@ export default function IntervenantsPage() {
           setErrorMessage(
             error instanceof Error
               ? error.message
-              : "Impossible de charger les intervenants depuis l’API pour le moment."
+              : "Impossible de charger les profils pour le moment. Veuillez réessayer dans quelques instants."
           );
         }
       } finally {
@@ -248,17 +251,17 @@ export default function IntervenantsPage() {
               <div>
                 <span className="mb-5 inline-flex items-center gap-2 rounded-full border border-orange-200 bg-white/80 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-orange-700 shadow-sm backdrop-blur">
                   <UsersRound size={16} />
-                  Intervenants Gotfit
+                  Les professionnels GotFit
                 </span>
 
                 <h1 className="max-w-4xl text-4xl font-black leading-[1.05] tracking-tight text-slate-950 sm:text-5xl lg:text-7xl">
-                  Trouvez l’intervenant idéal pour votre bien-être.
+                  Trouvez le professionnel qui vous correspond.
                 </h1>
 
                 <p className="mt-6 max-w-2xl text-base font-medium leading-8 text-slate-600 sm:text-lg">
-                  Les spécialités, titres, expériences, certifications, langues et
-                  vidéos de présentation viennent maintenant directement de l’API
-                  Laravel. Plus de liste de spécialités codée en dur côté front.
+                  Découvrez des professionnels qualifiés, consultez leur parcours,
+                  leurs domaines d’expertise et leurs disponibilités, puis choisissez
+                  l’accompagnement le plus adapté à vos objectifs.
                 </p>
 
                 <div className="mt-8 flex flex-col gap-3 sm:flex-row">
@@ -266,7 +269,7 @@ export default function IntervenantsPage() {
                     href="#liste-intervenants"
                     className="inline-flex items-center justify-center gap-2 rounded-full bg-orange-600 px-7 py-4 text-sm font-black text-white shadow-xl shadow-orange-600/20 transition hover:-translate-y-0.5 hover:bg-orange-700"
                   >
-                    Voir les profils
+                    Découvrir les profils
                     <ArrowRight size={18} />
                   </Link>
 
@@ -274,7 +277,7 @@ export default function IntervenantsPage() {
                     href="/auth/register"
                     className="inline-flex items-center justify-center gap-2 rounded-full border border-orange-200 bg-white px-7 py-4 text-sm font-black text-orange-700 shadow-sm transition hover:-translate-y-0.5 hover:bg-orange-50"
                   >
-                    Devenir intervenant
+                    Rejoindre GotFit
                   </Link>
                 </div>
               </div>
@@ -284,10 +287,10 @@ export default function IntervenantsPage() {
                   <div className="mb-6 flex items-center justify-between">
                     <div>
                       <p className="text-sm font-black uppercase tracking-[0.18em] text-orange-600">
-                        Priorité 5
+                        Votre accompagnement
                       </p>
                       <h2 className="mt-2 text-3xl font-black tracking-tight">
-                        Profil coach complet
+                        Choisissez en toute confiance
                       </h2>
                     </div>
 
@@ -301,13 +304,13 @@ export default function IntervenantsPage() {
                       <div className="mb-3 flex items-center gap-3">
                         <BadgeCheck className="text-orange-600" size={22} />
                         <strong className="text-sm font-black">
-                          Profils enrichis depuis l’API
+                          Des profils clairs et détaillés
                         </strong>
                       </div>
                       <p className="text-sm font-semibold leading-7 text-slate-500">
-                        Les cartes affichent coach_speciality,
-                        coach_experience_years, coach_certifications,
-                        coach_languages et la vidéo si elle existe.
+                        Retrouvez les spécialités, l’expérience, les certifications,
+                        les langues parlées et, lorsqu’elle est disponible, une vidéo
+                        de présentation.
                       </p>
                     </div>
 
@@ -317,7 +320,7 @@ export default function IntervenantsPage() {
                           {intervenants.length}
                         </strong>
                         <span className="mt-1 block text-xs font-semibold text-white/60">
-                          Profils
+                          Professionnels
                         </span>
                       </div>
 
@@ -326,7 +329,7 @@ export default function IntervenantsPage() {
                           {Math.max(specialityOptions.length - 1, 0)}
                         </strong>
                         <span className="mt-1 block text-xs font-semibold text-slate-500">
-                          Spécialités API
+                          Spécialités
                         </span>
                       </div>
 
@@ -335,7 +338,7 @@ export default function IntervenantsPage() {
                           {intervenants.filter((item) => getIntervenantVideo(item)).length}
                         </strong>
                         <span className="mt-1 block text-xs font-semibold text-slate-500">
-                          Vidéos
+                          Présentations vidéo
                         </span>
                       </div>
                     </div>
@@ -355,7 +358,7 @@ export default function IntervenantsPage() {
                   <input
                     value={search}
                     onChange={(event) => setSearch(event.target.value)}
-                    placeholder="Rechercher par nom, spécialité, ville, certification..."
+                    placeholder="Rechercher par nom, spécialité, ville ou certification..."
                     className="w-full bg-transparent text-sm font-bold text-slate-800 outline-none placeholder:text-slate-400"
                   />
                 </div>
@@ -408,14 +411,16 @@ export default function IntervenantsPage() {
                   }`}
                 >
                   <ShieldCheck size={18} />
-                  Vérifiés
+                  Profils vérifiés
                 </button>
               </div>
 
               <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                 <div className="inline-flex items-center gap-2 text-sm font-bold text-slate-500">
                   <SlidersHorizontal size={17} />
-                  {filteredIntervenants.length} résultat(s) trouvé(s)
+                  {filteredIntervenants.length} profil
+                  {filteredIntervenants.length > 1 ? "s" : ""} disponible
+                  {filteredIntervenants.length > 1 ? "s" : ""}
                 </div>
 
                 {(search || selectedSpeciality !== "Tous" || verifiedOnly) && (
@@ -441,7 +446,7 @@ export default function IntervenantsPage() {
               <div className="flex min-h-[320px] items-center justify-center rounded-[2rem] bg-white">
                 <div className="inline-flex items-center gap-3 rounded-3xl bg-orange-50 px-6 py-5 text-sm font-black text-orange-700">
                   <Loader2 className="animate-spin" size={20} />
-                  Chargement des intervenants...
+                  Chargement des profils...
                 </div>
               </div>
             ) : filteredIntervenants.length ? (
@@ -518,7 +523,7 @@ export default function IntervenantsPage() {
                           {video && (
                             <span className="inline-flex items-center gap-1 rounded-full bg-slate-950 px-3 py-1 text-xs font-black text-white">
                               <Video size={13} />
-                              Vidéo 60s
+                              Présentation vidéo
                             </span>
                           )}
                         </div>
@@ -553,14 +558,14 @@ export default function IntervenantsPage() {
                             href={profileUrl}
                             className="inline-flex items-center justify-center gap-2 rounded-2xl border border-orange-100 bg-white px-4 py-3 text-sm font-black text-orange-700 transition hover:bg-orange-50"
                           >
-                            Profil
+                            Voir le profil
                           </Link>
 
                           <Link
                             href={getProtectedUrl(reservationUrl)}
                             className="inline-flex items-center justify-center gap-2 rounded-2xl bg-orange-600 px-4 py-3 text-sm font-black text-white shadow-lg shadow-orange-600/20 transition hover:bg-orange-700"
                           >
-                            Réserver
+                            Prendre rendez-vous
                             <CalendarCheck size={17} />
                           </Link>
                         </div>
@@ -570,7 +575,7 @@ export default function IntervenantsPage() {
                           className="mt-2 inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-950 px-4 py-3 text-sm font-black text-white transition hover:bg-slate-800"
                         >
                           <MessageCircle size={17} />
-                          Contacter
+                          Envoyer un message
                         </Link>
                       </div>
                     </article>
@@ -584,12 +589,12 @@ export default function IntervenantsPage() {
                 </div>
 
                 <h3 className="text-2xl font-black tracking-tight">
-                  Aucun intervenant trouvé
+                  Aucun profil ne correspond à votre recherche
                 </h3>
 
                 <p className="mx-auto mt-3 max-w-md text-sm font-semibold leading-7 text-slate-500">
-                  Aucun intervenant n’est disponible pour le moment, ou vos filtres
-                  sont trop restrictifs.
+                  Modifiez vos critères ou réinitialisez les filtres pour découvrir
+                  l’ensemble des professionnels disponibles.
                 </p>
 
                 <button
@@ -609,7 +614,7 @@ export default function IntervenantsPage() {
             <div className="grid gap-8 lg:grid-cols-[1fr_0.8fr] lg:items-center">
               <div>
                 <span className="mb-4 inline-flex rounded-full bg-white/10 px-4 py-2 text-xs font-black uppercase tracking-[0.18em] text-orange-200">
-                  Gotfit Pro
+                  Rejoignez le réseau GotFit
                 </span>
 
                 <h2 className="max-w-2xl text-3xl font-black leading-tight tracking-tight sm:text-5xl">
@@ -617,9 +622,8 @@ export default function IntervenantsPage() {
                 </h2>
 
                 <p className="mt-5 max-w-xl text-sm font-semibold leading-7 text-white/60">
-                  Créez votre compte intervenant, complétez votre spécialité, vos
-                  certifications, vos langues, votre expérience et votre vidéo de
-                  présentation 60 secondes maximum.
+                  Présentez votre expertise, valorisez vos certifications et développez
+                  votre activité auprès d’une communauté engagée dans son bien-être.
                 </p>
               </div>
 
@@ -628,7 +632,7 @@ export default function IntervenantsPage() {
                   href="/auth/register"
                   className="inline-flex items-center justify-center gap-2 rounded-2xl bg-orange-600 px-6 py-4 text-sm font-black text-white shadow-lg shadow-orange-600/20 transition hover:-translate-y-0.5 hover:bg-orange-700"
                 >
-                  Devenir intervenant
+                  Créer mon profil professionnel
                   <ArrowRight size={17} />
                 </Link>
 
@@ -636,7 +640,7 @@ export default function IntervenantsPage() {
                   href="/#contact"
                   className="inline-flex items-center justify-center gap-2 rounded-2xl bg-white/10 px-6 py-4 text-sm font-black text-white transition hover:-translate-y-0.5 hover:bg-white/15"
                 >
-                  Nous contacter
+                  Échanger avec notre équipe
                 </Link>
               </div>
             </div>
