@@ -56,7 +56,7 @@ import {
  * La limite technique protège la salle sans imposer une
  * capacité fixe dans l’interface.
  */
-const VISIO_MAX_COACHEES = 4;
+const VISIO_MAX_COACHEES = 2;
 const VISIO_MIN_COACHEES = 1;
 
 const DEFAULT_DURATION_MINUTES = 60;
@@ -459,7 +459,7 @@ function validateForm(
     coachCapacity >
       VISIO_MAX_COACHEES
   ) {
-    return "Le nombre de coachés doit être compris entre 1 et 4.";
+    return "Le nombre de coachés doit être compris entre 1 et 2.";
   }
 
   const price =
@@ -1238,13 +1238,6 @@ export default function VisioPage() {
                       2 coachés
                     </option>
 
-                    <option value={3}>
-                      3 coachés
-                    </option>
-
-                    <option value={4}>
-                      4 coachés
-                    </option>
                   </select>
                   <span className="text-xs font-semibold text-slate-500">
                     Vous choisissez la capacité adaptée à votre accompagnement.

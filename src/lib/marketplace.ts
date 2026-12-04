@@ -75,7 +75,7 @@ export type Annonce = {
 export function getMaxParticipants(annonce?: Annonce | null): number {
   const value = Number(annonce?.max_participants || 2);
 
-  return Math.max(1, Math.min(4, Number.isFinite(value) ? Math.trunc(value) : 2));
+  return Math.max(1, Math.min(2, Number.isFinite(value) ? Math.trunc(value) : 2));
 }
 
 export type Reservation = {

@@ -1473,7 +1473,7 @@ export default function IntervenantDashboardPage() {
                   <p className="mt-3 text-sm leading-6 text-slate-300">
                     Une visioconférence peut accueillir
                     au maximum un intervenant et deux
-                    coachés, soit trois participants.
+                    coachés, soit trois participants avec le coach.
                   </p>
                 </article>
               </aside>

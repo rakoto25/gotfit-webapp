@@ -316,9 +316,9 @@ export default function NewCoachAnnoncePage() {
     if (
       !Number.isInteger(Number(maxParticipants)) ||
       Number(maxParticipants) < 1 ||
-      Number(maxParticipants) > 4
+      Number(maxParticipants) > 2
     ) {
-      nextErrors.maxParticipants = "Choisissez entre 1 et 4 coachés maximum.";
+      nextErrors.maxParticipants = "Choisissez un ou deux coachés maximum.";
     }
 
     if (selectedDays.length === 0) {
@@ -645,30 +645,38 @@ export default function NewCoachAnnoncePage() {
                         <FieldError>{errors.duration}</FieldError>
                       </label>
 
-                      <label>
+                      <div>
                         <FieldLabel>Coachés maximum</FieldLabel>
-                        <div className="relative">
-                          <UsersRound className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                          <select
-                            value={maxParticipants}
-                            onChange={(event) => {
-                              setMaxParticipants(event.target.value);
-                              updateFieldError("maxParticipants");
-                            }}
-                            className="gotfit-input gotfit-input-leading-icon"
-                            aria-invalid={Boolean(errors.maxParticipants)}
-                          >
-                            <option value="1">1 coaché</option>
-                            <option value="2">2 coachés</option>
-                            <option value="3">3 coachés</option>
-                            <option value="4">4 coachés</option>
-                          </select>
+                        <div
+                          className="grid grid-cols-2 gap-3"
+                          role="group"
+                          aria-label="Nombre maximal de coachés"
+                        >
+                          {["1", "2"].map((value) => (
+                            <button
+                              key={value}
+                              type="button"
+                              onClick={() => {
+                                setMaxParticipants(value);
+                                updateFieldError("maxParticipants");
+                              }}
+                              aria-pressed={maxParticipants === value}
+                              className={`flex min-h-12 items-center justify-center gap-2 rounded-2xl border px-4 text-sm font-black transition ${
+                                maxParticipants === value
+                                  ? "border-[var(--ink)] bg-[var(--ink)] text-white shadow-lg"
+                                  : "border-[var(--line)] bg-white text-slate-700 hover:border-[var(--brand)]"
+                              }`}
+                            >
+                              <UsersRound size={18} />
+                              {value} coaché{value === "1" ? "" : "s"}
+                            </button>
+                          ))}
                         </div>
                         <p className="mt-2 text-xs font-semibold leading-5 text-slate-500">
-                          Capacité maximale pour un même créneau.
+                          Deux coachés maximum par créneau, en plus du coach.
                         </p>
                         <FieldError>{errors.maxParticipants}</FieldError>
-                      </label>
+                      </div>
                     </div>
                   </section>
 

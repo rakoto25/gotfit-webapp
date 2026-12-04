@@ -46,6 +46,7 @@ import {
   getPostAuthRoute,
   getToken,
   hasRole,
+  isCoach,
   updateCurrentUser,
 } from "@/lib/auth";
 
@@ -2456,10 +2457,11 @@ export default function ProfilePage() {
             </label>
           </div>
 
-          <div className="px-5 pb-8 sm:px-8">
-            <div className="-mt-16 flex flex-col gap-6 sm:flex-row sm:items-end sm:justify-between">
-              <div className="flex flex-col gap-4 sm:flex-row sm:items-end">
-                <div className="relative h-32 w-32 shrink-0 overflow-hidden rounded-[2rem] border-4 border-white bg-orange-100 shadow-2xl">
+          <div className="relative px-4 pb-5 sm:px-8 sm:pb-8">
+            <div className="relative -mt-20 rounded-[2rem] border border-orange-100 bg-white p-5 shadow-[0_22px_55px_rgba(21,33,27,0.14)] sm:p-7">
+              <div className="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+                <div className="flex flex-col gap-5 sm:flex-row sm:items-center">
+                  <div className="relative h-28 w-28 shrink-0 overflow-hidden rounded-[1.75rem] border-4 border-white bg-orange-100 shadow-xl sm:h-32 sm:w-32">
                   {photoPreview ? (
                     <img
                       src={
@@ -2504,7 +2506,7 @@ export default function ProfilePage() {
                   </label>
                 </div>
 
-                <div className="pb-1">
+                  <div className="min-w-0">
                   <div className="mb-2 flex flex-wrap items-center gap-2">
                     <span className="rounded-full bg-slate-950 px-3 py-1 text-xs font-black uppercase tracking-[0.14em] text-white">
                       {mainRole}
@@ -2523,23 +2525,29 @@ export default function ProfilePage() {
                     )}
                   </div>
 
-                  <h1 className="text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
-                    {user?.name ||
+                    <h1 className="break-words text-3xl font-black tracking-tight text-slate-950 sm:text-4xl">
+                    {displayName.trim() || user?.name ||
                       "Utilisateur Gotfit"}
                   </h1>
 
-                  <p className="mt-2 text-sm font-semibold text-slate-500">
+                    {displayName.trim() && displayName.trim() !== user?.name && (
+                      <p className="mt-1 text-sm font-bold text-slate-600">
+                        {user?.name}
+                      </p>
+                    )}
+
+                    <p className="mt-2 text-sm font-semibold text-slate-500">
                     Membre depuis{" "}
 
                     {formatDate(
                       user?.created_at,
                     )}
-                  </p>
+                    </p>
+                  </div>
                 </div>
-              </div>
 
-              <div className="flex flex-wrap gap-3">
-                {hasRole(
+                <div className="flex flex-wrap gap-3 lg:max-w-sm lg:justify-end">
+                {!isCoach(user) && hasRole(
                   user,
                   "client",
                 ) && (
@@ -2583,6 +2591,7 @@ export default function ProfilePage() {
 
                   Mon espace
                 </Link>
+                </div>
               </div>
             </div>
           </div>

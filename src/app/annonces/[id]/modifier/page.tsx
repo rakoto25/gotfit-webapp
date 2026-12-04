@@ -148,8 +148,8 @@ export default function EditAnnouncementPage() {
         setError("Le tarif coach doit être supérieur à 0 €.");
         return;
       }
-      if (!Number.isInteger(Number(maxParticipants)) || Number(maxParticipants) < 1 || Number(maxParticipants) > 4) {
-        setError("Choisissez entre 1 et 4 coachés maximum par créneau.");
+      if (!Number.isInteger(Number(maxParticipants)) || Number(maxParticipants) < 1 || Number(maxParticipants) > 2) {
+        setError("Choisissez un ou deux coachés maximum par créneau.");
         return;
       }
       if (!selectedDays.length) {
@@ -174,10 +174,11 @@ export default function EditAnnouncementPage() {
       body.append("type_prestation", "visio");
       body.append("is_online", "1");
       body.append("location", "Visio GotFit");
-      body.append("duration", String(Math.max(15, Number(duration) || 60)));
-      if (isCoachOffer) body.append("max_participants", maxParticipants);
-
-      if (price.trim()) body.append("price", Number(price).toFixed(2));
+      if (isCoachOffer) {
+        body.append("duration", String(Math.max(15, Number(duration) || 60)));
+        body.append("max_participants", maxParticipants);
+        body.append("price", Number(price).toFixed(2));
+      }
       selectedDays.forEach((day) => body.append("available_days[]", day));
       timeRanges.forEach((range) => body.append("available_hours[]", range));
 
@@ -242,7 +243,7 @@ export default function EditAnnouncementPage() {
                   <textarea className="gotfit-input min-h-36 resize-y" value={description} onChange={(e) => setDescription(e.target.value)} required />
                 </label>
 
-                <div className="grid gap-5 sm:grid-cols-2">
+                <div className={`grid gap-5 ${isCoachOffer ? "sm:grid-cols-2" : ""}`}>
                   <label>
                     <span className="mb-2 block text-sm font-black">Catégorie</span>
                     <select className="gotfit-input" value={category} onChange={(e) => setCategory(e.target.value)}>
@@ -250,18 +251,20 @@ export default function EditAnnouncementPage() {
                       {categories.map((item) => <option key={item} value={item}>{item}</option>)}
                     </select>
                   </label>
-                  <label>
-                    <span className="mb-2 block text-sm font-black">{isCoachOffer ? "Prix de la prestation (€)" : "Budget indicatif (€)"}</span>
-                    <input className="gotfit-input" type="number" min={isCoachOffer ? 0.01 : 0} step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} required={isCoachOffer} />
-                  </label>
+                  {isCoachOffer && (
+                    <label>
+                      <span className="mb-2 block text-sm font-black">Prix de la prestation (€)</span>
+                      <input className="gotfit-input" type="number" min={0.01} step="0.01" value={price} onChange={(e) => setPrice(e.target.value)} required />
+                    </label>
+                  )}
                 </div>
 
-                <div className="grid gap-5 sm:grid-cols-2">
-                  <label>
-                    <span className="mb-2 block text-sm font-black">Durée estimée (minutes)</span>
-                    <input className="gotfit-input" type="number" min={15} max={480} value={duration} onChange={(e) => setDuration(e.target.value)} />
-                  </label>
-                  {isCoachOffer && (
+                {isCoachOffer && (
+                  <div className="grid gap-5 sm:grid-cols-2">
+                    <label>
+                      <span className="mb-2 block text-sm font-black">Durée estimée (minutes)</span>
+                      <input className="gotfit-input" type="number" min={15} max={480} value={duration} onChange={(e) => setDuration(e.target.value)} />
+                    </label>
                     <label>
                       <span className="mb-2 flex items-center gap-2 text-sm font-black">
                         <UsersRound size={17} /> Coachés maximum par créneau
@@ -269,12 +272,10 @@ export default function EditAnnouncementPage() {
                       <select className="gotfit-input" value={maxParticipants} onChange={(e) => setMaxParticipants(e.target.value)}>
                         <option value="1">1 coaché</option>
                         <option value="2">2 coachés</option>
-                        <option value="3">3 coachés</option>
-                        <option value="4">4 coachés</option>
                       </select>
                     </label>
-                  )}
-                </div>
+                  </div>
+                )}
 
                 <div>
                   <span className="mb-3 flex items-center gap-2 text-sm font-black"><CalendarDays size={17} /> Jours préférés / disponibles</span>

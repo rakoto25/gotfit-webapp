@@ -20,14 +20,27 @@ import { getCurrentUser, isAdmin, isCoach } from "@/lib/auth";
 import { fetchNotificationUnreadCount } from "@/lib/marketplace";
 import type { User } from "@/types/auth";
 
-const navLinks = [
+const sharedNavLinks = [
   { label: "Services", href: "/services" },
   { label: "Annonces", href: "/annonces" },
-  { label: "Trouver un coach", href: "/intervenants" },
   { label: "Visio", href: "/visio" },
   { label: "Centre d’aide", href: "/aide" },
   { label: "Contact", href: "/contact" },
 ];
+
+export function getVisibleNavLinks(user: User | null) {
+  const coach = isCoach(user);
+
+  return [
+    ...sharedNavLinks.slice(0, 2),
+    ...(!coach ? [{ label: "Trouver un coach", href: "/intervenants" }] : []),
+    ...sharedNavLinks.slice(2),
+    ...(user && !coach ? [{ label: "Mes packs", href: "/packs" }] : []),
+    ...(coach || isAdmin(user)
+      ? [{ label: "Forum coachs", href: "/forum-coachs" }]
+      : []),
+  ];
+}
 
 function isActiveRoute(pathname: string, href: string) {
   return pathname === href || pathname.startsWith(`${href}/`);
@@ -42,13 +55,7 @@ export default function Header({ showMobileShortcuts = true }: HeaderProps) {
   const [user, setUser] = useState<User | null>(null);
   const [menuOpen, setMenuOpen] = useState(false);
   const [unreadNotifications, setUnreadNotifications] = useState(0);
-  const visibleNavLinks = [
-    ...navLinks,
-    ...(user ? [{ label: "Mes packs", href: "/packs" }] : []),
-    ...(isCoach(user) || isAdmin(user)
-      ? [{ label: "Forum coachs", href: "/forum-coachs" }]
-      : []),
-  ];
+  const visibleNavLinks = getVisibleNavLinks(user);
 
   useEffect(() => {
     const syncUser = () => setUser(getCurrentUser());
@@ -285,11 +292,17 @@ export default function Header({ showMobileShortcuts = true }: HeaderProps) {
         >
           {[
             { href: "/annonces", label: "Explorer", icon: Search },
-            {
-              href: user ? "/packs" : "/auth/login",
-              label: "Packs",
-              icon: PackageCheck,
-            },
+            isCoach(user)
+              ? {
+                  href: "/intervenant/dashboard",
+                  label: "Espace coach",
+                  icon: UserRound,
+                }
+              : {
+                  href: user ? "/packs" : "/auth/login",
+                  label: "Packs",
+                  icon: PackageCheck,
+                },
             user
               ? { href: "/notifications", label: "Alertes", icon: Bell }
               : { href: "/aide", label: "Aide", icon: CircleHelp },

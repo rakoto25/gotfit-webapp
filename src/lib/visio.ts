@@ -11,7 +11,7 @@ import type {
    CONFIGURATION VISIO
 ========================================================= */
 
-export const VISIO_MAX_COACHEES = 4;
+export const VISIO_MAX_COACHEES = 2;
 
 /* =========================================================
    TYPES

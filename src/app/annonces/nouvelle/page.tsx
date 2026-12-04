@@ -5,7 +5,6 @@ import { useRouter } from "next/navigation";
 import {
   ArrowLeft,
   CheckCircle2,
-  Euro,
   ImagePlus,
   Loader2,
   MonitorPlay,
@@ -67,8 +66,6 @@ export default function NewClientAnnoncePage() {
   const [title, setTitle] = useState("");
   const [description, setDescription] = useState("");
   const [category, setCategory] = useState("");
-  const [budget, setBudget] = useState("");
-  const [duration, setDuration] = useState("60");
   const [availability, setAvailability] = useState("");
   const [selectedDays, setSelectedDays] = useState<string[]>([]);
   const [image, setImage] = useState<File | null>(null);
@@ -160,11 +157,6 @@ export default function NewClientAnnoncePage() {
       return;
     }
 
-    if (budget && (!Number.isFinite(Number(budget)) || Number(budget) < 0)) {
-      setError("Indiquez un budget valide ou laissez le champ vide.");
-      return;
-    }
-
     const formData = new FormData();
     formData.append("titre", title.trim());
     formData.append("contenu", description.trim());
@@ -172,9 +164,6 @@ export default function NewClientAnnoncePage() {
     formData.append("type_prestation", "visio");
     formData.append("is_online", "1");
     formData.append("location", "Visio GotFit");
-    formData.append("duration", String(Math.max(15, Number(duration) || 60)));
-
-    if (budget) formData.append("price", Number(budget).toFixed(2));
     selectedDays.forEach((day) => formData.append("available_days[]", day));
     if (availability.trim()) {
       formData.append("available_hours[]", availability.trim());
@@ -242,8 +231,8 @@ export default function NewClientAnnoncePage() {
                   Publier votre besoin
                 </h1>
                 <p className="mt-3 max-w-2xl text-sm font-semibold leading-7 text-slate-500">
-                  Décrivez votre objectif, votre disponibilité et votre budget. Les
-                  coachs pourront découvrir votre demande et vous contacter.
+                  Décrivez votre objectif et vos disponibilités. Les coachs pourront
+                  découvrir votre demande, vous contacter et proposer leur tarif.
                 </p>
 
                 <form onSubmit={handleSubmit} className="mt-8 grid gap-6" noValidate>
@@ -293,36 +282,9 @@ export default function NewClientAnnoncePage() {
                     </div>
                   </div>
 
-                  <div className="grid gap-5 sm:grid-cols-2">
-                    <label>
-                      <span className="mb-2 block text-sm font-black">Budget par séance (optionnel)</span>
-                      <div className="relative">
-                        <Euro className="pointer-events-none absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                        <input
-                          type="number"
-                          min="0"
-                          step="0.01"
-                          value={budget}
-                          onChange={(event) => setBudget(event.target.value)}
-                          className="gotfit-input gotfit-input-leading-icon gotfit-input-leading-icon-with-unit"
-                          placeholder="40"
-                        />
-                        <span className="pointer-events-none absolute right-4 top-1/2 -translate-y-1/2 text-xs font-black text-slate-500">
-                          € / séance
-                        </span>
-                      </div>
-                    </label>
-                    <label>
-                      <span className="mb-2 block text-sm font-black">Durée souhaitée</span>
-                      <input
-                        type="number"
-                        min="15"
-                        max="480"
-                        value={duration}
-                        onChange={(event) => setDuration(event.target.value)}
-                        className="gotfit-input"
-                      />
-                    </label>
+                  <div className="rounded-2xl border border-slate-200 bg-slate-50 p-4 text-sm font-semibold leading-6 text-slate-600">
+                    Le coach fixe le prix et la durée dans sa proposition. Vous pourrez
+                    les consulter et les accepter avant tout paiement.
                   </div>
 
                   <div>
