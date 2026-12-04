@@ -19,6 +19,7 @@ import {
 
 import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
+import HomeHeroActions from "@/components/home/HomeHeroActions";
 
 const trustPoints = [
   { icon: BadgeCheck, label: "Profils coach vérifiés" },
@@ -105,21 +106,7 @@ export default function HomePage() {
               vous aider à passer de l’intention à une routine durable.
             </p>
 
-            <div className="mt-9 flex flex-col gap-3 sm:flex-row">
-              <Link
-                href="/intervenants"
-                className="gotfit-button gotfit-button-dark px-7 py-4"
-              >
-                Trouver mon coach
-                <ArrowRight size={18} />
-              </Link>
-              <Link
-                href="/auth/register"
-                className="gotfit-button border border-[var(--ink)]/15 bg-white px-7 py-4 text-[var(--ink)] shadow-sm hover:border-[var(--brand)]"
-              >
-                Je suis professionnel
-              </Link>
-            </div>
+            <HomeHeroActions />
 
             <p className="mt-5 flex items-center gap-2 text-sm font-bold text-slate-500">
               <span className="grid h-6 w-6 place-items-center rounded-full bg-white shadow-sm">
