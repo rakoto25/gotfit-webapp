@@ -1,6 +1,7 @@
 import type { Metadata, Viewport } from "next";
 import "@livekit/components-styles";
 import "./globals.css";
+import WhatsAppSupportButton from "@/components/support/WhatsAppSupportButton";
 
 export const metadata: Metadata = {
   metadataBase: new URL(
@@ -59,7 +60,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="fr" className="h-full antialiased" data-scroll-behavior="smooth">
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        {children}
+        <WhatsAppSupportButton />
+      </body>
     </html>
   );
 }

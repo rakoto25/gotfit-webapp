@@ -15,6 +15,9 @@ describe("fetchPublicRuntimeConfig", () => {
         google_client_id: "google-public-id",
         turnstile_enabled: true,
         turnstile_site_key: "turnstile-public-key",
+        whatsapp_enabled: true,
+        whatsapp_support_phone: "+33612345678",
+        whatsapp_support_message: "Bonjour GotFit",
         stripe_secret: "must-be-ignored",
       }),
     });
@@ -25,6 +28,9 @@ describe("fetchPublicRuntimeConfig", () => {
       google_client_id: "google-public-id",
       turnstile_enabled: true,
       turnstile_site_key: "turnstile-public-key",
+      whatsapp_enabled: true,
+      whatsapp_support_phone: "+33612345678",
+      whatsapp_support_message: "Bonjour GotFit",
     });
     expect(fetchMock).toHaveBeenCalledOnce();
   });

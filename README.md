@@ -65,3 +65,10 @@ mentions et notifications. La compilation valide toutes les pages Next.js.
 Pour la production, utiliser `npm ci`, renseigner `.env.local`, puis lancer
 `npm run build`. Le pied de page de la page d'accueil crédite
 [L'Agence 39](https://lagence39.com).
+
+## Support WhatsApp
+
+Lorsque WhatsApp Business est activé dans l’administration et qu’un numéro de
+support est configuré, la webapp affiche un bouton de contact global. Le numéro
+et le message prérempli proviennent de `/api/public-config`; aucun identifiant
+privé Meta n’est exposé au navigateur.
