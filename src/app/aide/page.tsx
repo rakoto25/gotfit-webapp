@@ -16,6 +16,7 @@ import {
 
 import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
+import { getGotfitWhatsAppUrl, GOTFIT_WHATSAPP_DISPLAY } from "@/lib/whatsapp";
 
 const tutorials = [
   {
@@ -236,13 +237,24 @@ export default function HelpPage() {
               Vous ne trouvez pas votre réponse ? Écrivez-nous, nous vous
               orienterons rapidement.
             </p>
-            <Link
-              href="/contact"
-              className="gotfit-button gotfit-button-dark mt-7 px-6"
-            >
-              Contacter l’équipe
-              <ArrowRight size={17} />
-            </Link>
+            <div className="mt-7 flex flex-col gap-3 sm:flex-row">
+              <a
+                href={getGotfitWhatsAppUrl()}
+                target="_blank"
+                rel="noreferrer"
+                className="gotfit-button bg-[#25D366] px-6 text-white hover:bg-[#1fb85a]"
+              >
+                <MessageCircleMore size={17} />
+                WhatsApp {GOTFIT_WHATSAPP_DISPLAY}
+              </a>
+              <Link
+                href="/contact"
+                className="gotfit-button gotfit-button-dark px-6"
+              >
+                Formulaire de contact
+                <ArrowRight size={17} />
+              </Link>
+            </div>
           </div>
 
           <div className="space-y-3">
