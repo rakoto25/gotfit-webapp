@@ -19,6 +19,7 @@ import {
 
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import ServicesAudienceActions from "@/components/services/ServicesAudienceActions";
 
 const services = [
   {
@@ -128,22 +129,7 @@ export default function ServicesPage() {
                 yoga, nutrition, reprise sportive et suivi personnalisé.
               </p>
 
-              <div className="mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row">
-                <Link
-                  href="/intervenants"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full bg-orange-600 px-7 py-4 text-sm font-black text-white shadow-xl shadow-orange-600/20 transition hover:-translate-y-0.5 hover:bg-orange-700 sm:w-auto"
-                >
-                  Trouver un intervenant
-                  <ArrowRight size={18} />
-                </Link>
-
-                <Link
-                  href="/auth/register"
-                  className="inline-flex w-full items-center justify-center gap-2 rounded-full border border-orange-200 bg-white px-7 py-4 text-sm font-black text-orange-700 shadow-sm transition hover:-translate-y-0.5 hover:bg-orange-50 sm:w-auto"
-                >
-                  Créer un compte
-                </Link>
-              </div>
+              <ServicesAudienceActions />
             </div>
 
             <div className="mt-14 grid gap-4 rounded-[2rem] border border-white/80 bg-white/70 p-3 shadow-[0_24px_80px_rgba(249,115,22,0.12)] backdrop-blur-xl sm:grid-cols-3">
@@ -327,13 +313,7 @@ export default function ServicesPage() {
                     </p>
                   </div>
 
-                  <Link
-                    href="/auth/register"
-                    className="inline-flex items-center justify-center gap-2 rounded-full bg-white px-6 py-3 text-sm font-black text-orange-700 transition hover:bg-orange-50"
-                  >
-                    Je m’inscris
-                    <ArrowRight size={17} />
-                  </Link>
+                  <ServicesAudienceActions variant="final" />
                 </div>
               </div>
             </div>

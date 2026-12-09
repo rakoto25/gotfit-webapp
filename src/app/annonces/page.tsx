@@ -22,6 +22,7 @@ import {
 
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
+import { getCurrentUser, isCoach } from "@/lib/auth";
 import {
   Annonce,
   fetchAnnonces,
@@ -31,6 +32,7 @@ import {
   getAssetUrl,
   getMaxParticipants,
 } from "@/lib/marketplace";
+import type { User } from "@/types/auth";
 
 function isClientRequest(annonce: Annonce) {
   return annonce.announcement_type === "client_request";
@@ -76,6 +78,21 @@ export default function AnnoncesPage() {
   const [query, setQuery] = useState("");
   const [category, setCategory] = useState("all");
   const [announcementType, setAnnouncementType] = useState("all");
+  const [user, setUser] = useState<User | null>(null);
+  const coachAudience = isCoach(user);
+
+  useEffect(() => {
+    const syncUser = () => setUser(getCurrentUser());
+    const timer = window.setTimeout(syncUser, 0);
+    window.addEventListener("storage", syncUser);
+    window.addEventListener("gotfit:auth", syncUser);
+
+    return () => {
+      window.clearTimeout(timer);
+      window.removeEventListener("storage", syncUser);
+      window.removeEventListener("gotfit:auth", syncUser);
+    };
+  }, []);
 
   useEffect(() => {
     async function loadAnnonces() {
@@ -124,13 +141,13 @@ export default function AnnoncesPage() {
       const matchesQuery = !cleanQuery || haystack.includes(cleanQuery);
       const matchesCategory =
         category === "all" || annonce.category === category;
+      const effectiveType = coachAudience ? "client_request" : announcementType;
       const matchesType =
-        announcementType === "all" ||
-        annonce.announcement_type === announcementType;
+        effectiveType === "all" || annonce.announcement_type === effectiveType;
 
       return matchesQuery && matchesCategory && matchesType;
     });
-  }, [annonces, announcementType, category, query]);
+  }, [annonces, announcementType, category, coachAudience, query]);
 
   return (
     <>
@@ -150,22 +167,26 @@ export default function AnnoncesPage() {
                 </span>
 
                 <h1 className="max-w-4xl text-4xl font-black leading-[1.05] tracking-tight text-slate-950 sm:text-6xl">
-                  Prestations de coachs et demandes de clients.
+                  {coachAudience
+                    ? "Les missions publiées par les clients."
+                    : "Prestations de coachs et demandes de clients."}
                 </h1>
 
                 <p className="mt-6 max-w-2xl text-base font-medium leading-8 text-slate-600">
-                  Réservez une prestation ou publiez votre propre recherche de
-                  coach. Les demandes validées permettent aux intervenants de
-                  découvrir vos objectifs et de vous contacter.
+                  {coachAudience
+                    ? "Découvrez uniquement les recherches validées des clients et proposez-leur votre accompagnement."
+                    : "Réservez une prestation ou publiez votre propre recherche de coach. Les demandes validées permettent aux intervenants de découvrir vos objectifs et de vous contacter."}
                 </p>
 
-                <Link
-                  href="/annonces/nouvelle"
-                  className="mt-7 inline-flex items-center gap-2 rounded-full bg-slate-950 px-6 py-4 text-sm font-black text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-slate-800"
-                >
-                  <Megaphone size={18} />
-                  Publier une annonce
-                </Link>
+                {!coachAudience && (
+                  <Link
+                    href="/annonces/nouvelle"
+                    className="mt-7 inline-flex items-center gap-2 rounded-full bg-slate-950 px-6 py-4 text-sm font-black text-white shadow-lg transition hover:-translate-y-0.5 hover:bg-slate-800"
+                  >
+                    <Megaphone size={18} />
+                    Publier une annonce
+                  </Link>
+                )}
               </div>
 
               <div className="grid gap-3 rounded-[2rem] border border-white/80 bg-white/75 p-3 shadow-[0_24px_80px_rgba(249,115,22,0.12)] backdrop-blur-xl sm:grid-cols-3 lg:grid-cols-1">
@@ -231,15 +252,21 @@ export default function AnnoncesPage() {
 
                 <div className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-50 px-4 py-3">
                   <UserSearch size={19} className="text-slate-400" />
-                  <select
-                    value={announcementType}
-                    onChange={(event) => setAnnouncementType(event.target.value)}
-                    className="w-full bg-transparent text-sm font-black text-slate-700 outline-none"
-                  >
-                    <option value="all">Tous les types</option>
-                    <option value="coach_service">Prestations coach</option>
-                    <option value="client_request">Recherches clients</option>
-                  </select>
+                  {coachAudience ? (
+                    <span className="text-sm font-black text-slate-700">
+                      Missions clients uniquement
+                    </span>
+                  ) : (
+                    <select
+                      value={announcementType}
+                      onChange={(event) => setAnnouncementType(event.target.value)}
+                      className="w-full bg-transparent text-sm font-black text-slate-700 outline-none"
+                    >
+                      <option value="all">Tous les types</option>
+                      <option value="coach_service">Prestations coach</option>
+                      <option value="client_request">Recherches clients</option>
+                    </select>
+                  )}
                 </div>
               </div>
             </div>

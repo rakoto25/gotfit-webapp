@@ -12,6 +12,15 @@ describe("profile media URLs", () => {
     );
   });
 
+  it("routes announcement images through the public Laravel media endpoint", () => {
+    expect(getAssetUrl("annonces/featured.jpg")).toBe(
+      "https://api.gotfit.tech/api/media/annonces/featured.jpg"
+    );
+    expect(getAssetUrl("/storage/annonces/existing.jpg")).toBe(
+      "https://api.gotfit.tech/api/media/annonces/existing.jpg"
+    );
+  });
+
   it("converts legacy API storage URLs for existing users", () => {
     expect(
       getAssetUrl(

@@ -29,6 +29,9 @@ describe("navigation selon le rôle", () => {
 
     expect(labels).not.toContain("Trouver un coach");
     expect(labels).not.toContain("Mes packs");
+    expect(labels).not.toContain("Services");
+    expect(labels).not.toContain("Annonces");
+    expect(labels).toContain("Voir les missions");
     expect(labels).toContain("Forum coachs");
   });
 });

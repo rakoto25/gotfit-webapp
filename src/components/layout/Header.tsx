@@ -21,8 +21,6 @@ import { fetchNotificationUnreadCount } from "@/lib/marketplace";
 import type { User } from "@/types/auth";
 
 const sharedNavLinks = [
-  { label: "Services", href: "/services" },
-  { label: "Annonces", href: "/annonces" },
   { label: "Visio", href: "/visio" },
   { label: "Centre d’aide", href: "/aide" },
   { label: "Contact", href: "/contact" },
@@ -32,9 +30,14 @@ export function getVisibleNavLinks(user: User | null) {
   const coach = isCoach(user);
 
   return [
-    ...sharedNavLinks.slice(0, 2),
-    ...(!coach ? [{ label: "Trouver un coach", href: "/intervenants" }] : []),
-    ...sharedNavLinks.slice(2),
+    ...(coach
+      ? [{ label: "Voir les missions", href: "/annonces" }]
+      : [
+          { label: "Services", href: "/services" },
+          { label: "Annonces", href: "/annonces" },
+          { label: "Trouver un coach", href: "/intervenants" },
+        ]),
+    ...sharedNavLinks,
     ...(user && !coach ? [{ label: "Mes packs", href: "/packs" }] : []),
     ...(coach || isAdmin(user)
       ? [{ label: "Forum coachs", href: "/forum-coachs" }]
@@ -291,7 +294,11 @@ export default function Header({ showMobileShortcuts = true }: HeaderProps) {
           className="fixed bottom-3 left-3 right-3 z-40 grid grid-cols-4 gap-1 rounded-[1.4rem] border border-white/80 bg-white/92 p-2 shadow-[0_20px_60px_rgba(21,33,27,0.16)] backdrop-blur-xl lg:hidden"
         >
           {[
-            { href: "/annonces", label: "Explorer", icon: Search },
+            {
+              href: "/annonces",
+              label: isCoach(user) ? "Missions" : "Explorer",
+              icon: Search,
+            },
             isCoach(user)
               ? {
                   href: "/intervenant/dashboard",

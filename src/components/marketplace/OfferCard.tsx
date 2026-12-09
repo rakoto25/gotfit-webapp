@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { CalendarClock, CheckCircle2, CreditCard, Loader2, PackageCheck, XCircle } from "lucide-react";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
-import { cancelOffer, formatMinorMoney, type Offer } from "@/lib/marketplace";
+import { cancelOffer, fetchOffer, formatMinorMoney, type Offer } from "@/lib/marketplace";
 
 const statusLabels: Record<string, string> = {
   draft: "Brouillon",
@@ -21,13 +21,42 @@ type OfferCardProps = {
 };
 
 export default function OfferCard({ offer, currentUserId, onChanged }: OfferCardProps) {
+  const [liveOffer, setLiveOffer] = useState(offer);
   const [cancelling, setCancelling] = useState(false);
   const [error, setError] = useState("");
-  const isClient = currentUserId === offer.client_id;
-  const isCoach = currentUserId === offer.coach_id;
-  const payable = offer.status === "sent" && !offer.is_expired;
-  const paid = offer.status === "paid";
-  const displayedStatus = offer.is_expired && offer.status === "sent" ? "expired" : offer.status;
+  const isClient = currentUserId === liveOffer.client_id;
+  const isCoach = currentUserId === liveOffer.coach_id;
+  const payable = liveOffer.status === "sent" && !liveOffer.is_expired;
+  const paid = liveOffer.status === "paid";
+  const displayedStatus =
+    liveOffer.is_expired && liveOffer.status === "sent"
+      ? "expired"
+      : liveOffer.status;
+
+  useEffect(() => {
+    let active = true;
+    const syncTimer = window.setTimeout(() => {
+      if (active) setLiveOffer(offer);
+    }, 0);
+
+    const refresh = async () => {
+      try {
+        const refreshed = await fetchOffer(offer.id);
+        if (active) setLiveOffer(refreshed);
+      } catch {
+        // La carte reste utilisable avec le dernier état reçu par la conversation.
+      }
+    };
+
+    void refresh();
+    window.addEventListener("focus", refresh);
+
+    return () => {
+      active = false;
+      window.clearTimeout(syncTimer);
+      window.removeEventListener("focus", refresh);
+    };
+  }, [offer]);
 
   async function handleCancel() {
     if (cancelling || !window.confirm("Annuler cette offre ? Le client ne pourra plus la payer.")) {
@@ -37,7 +66,8 @@ export default function OfferCard({ offer, currentUserId, onChanged }: OfferCard
     try {
       setCancelling(true);
       setError("");
-      await cancelOffer(offer.id);
+      const cancelled = await cancelOffer(liveOffer.id);
+      setLiveOffer(cancelled);
       await onChanged?.();
     } catch (err) {
       setError(err instanceof Error ? err.message : "Impossible d’annuler l’offre.");
@@ -59,35 +89,35 @@ export default function OfferCard({ offer, currentUserId, onChanged }: OfferCard
       </div>
 
       <div className="p-5">
-        <h3 className="text-xl font-black leading-tight">{offer.title}</h3>
-        {offer.description && (
+        <h3 className="text-xl font-black leading-tight">{liveOffer.title}</h3>
+        {liveOffer.description && (
           <p className="mt-2 whitespace-pre-wrap text-sm font-semibold leading-6 text-slate-500">
-            {offer.description}
+            {liveOffer.description}
           </p>
         )}
 
         <div className="mt-4 grid grid-cols-2 gap-3">
           <div className="rounded-2xl bg-orange-50 p-3">
             <span className="block text-[10px] font-black uppercase tracking-[0.14em] text-orange-700">Séances</span>
-            <strong className="mt-1 block text-lg font-black">{offer.session_count}</strong>
+            <strong className="mt-1 block text-lg font-black">{liveOffer.session_count}</strong>
           </div>
           <div className="rounded-2xl bg-orange-50 p-3">
             <span className="block text-[10px] font-black uppercase tracking-[0.14em] text-orange-700">Total</span>
-            <strong className="mt-1 block text-lg font-black">{formatMinorMoney(offer.amount_total, offer.currency)}</strong>
+            <strong className="mt-1 block text-lg font-black">{formatMinorMoney(liveOffer.amount_total, liveOffer.currency)}</strong>
           </div>
         </div>
 
-        {offer.expires_at && !paid && (
+        {liveOffer.expires_at && !paid && (
           <p className="mt-3 inline-flex items-center gap-2 text-xs font-bold text-slate-500">
             <CalendarClock size={15} />
-            Valable jusqu’au {new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(offer.expires_at))}
+            Valable jusqu’au {new Intl.DateTimeFormat("fr-FR", { dateStyle: "medium", timeStyle: "short" }).format(new Date(liveOffer.expires_at))}
           </p>
         )}
 
         {paid && (
           <div className="mt-4 flex items-start gap-3 rounded-2xl border border-emerald-100 bg-emerald-50 p-4 text-sm font-bold text-emerald-800">
             <CheckCircle2 size={19} className="mt-0.5 shrink-0" />
-            <span>Le paiement est confirmé. Le pack de {offer.session_count} séance{offer.session_count > 1 ? "s" : ""} est actif.</span>
+            <span>Le paiement est confirmé. Le pack de {liveOffer.session_count} séance{liveOffer.session_count > 1 ? "s" : ""} est actif.</span>
           </div>
         )}
 
@@ -96,16 +126,16 @@ export default function OfferCard({ offer, currentUserId, onChanged }: OfferCard
         <div className="mt-5 flex flex-wrap gap-2">
           {isClient && payable && (
             <Link
-              href={`/offres/${offer.id}/paiement`}
+              href={`/offres/${liveOffer.id}/paiement`}
               className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-orange-600 px-5 py-3 text-sm font-black text-white transition hover:bg-orange-700"
             >
               <CreditCard size={17} />
               Vérifier et payer
             </Link>
           )}
-          {paid && offer.pack?.id && (
+          {paid && liveOffer.pack?.id && (
             <Link
-              href={`/packs?pack=${offer.pack.id}`}
+              href={`/packs?pack=${liveOffer.pack.id}`}
               className="inline-flex flex-1 items-center justify-center gap-2 rounded-full bg-slate-950 px-5 py-3 text-sm font-black text-white transition hover:bg-slate-800"
             >
               <PackageCheck size={17} />
