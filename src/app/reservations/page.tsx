@@ -552,7 +552,7 @@ export default function ReservationsPage() {
 
                       {roleLabel === "coach" &&
                         isReservationPaid(reservation) &&
-                        isReservationOnline(reservation) &&
+                        isReservationOnline() &&
                         Boolean(reservation.visio_session_id || reservation.visio_session?.id) &&
                         !reservation.visio_session?.link_created_at && (
                           <button
@@ -589,7 +589,7 @@ export default function ReservationsPage() {
                         )}
 
                       {isReservationPaid(reservation) &&
-                        isReservationOnline(reservation) &&
+                        isReservationOnline() &&
                         !reservation.visio_session_id &&
                         !reservation.visio_session?.id && (
                           <div className="rounded-2xl border border-amber-200 bg-amber-50 px-4 py-3 text-center text-xs font-bold text-amber-700">

@@ -62,7 +62,7 @@ function getAnnonceImage(annonce: Annonce) {
   return getAssetUrl(annonce.image_url || annonce.image);
 }
 
-function getLocation(_annonce: Annonce) {
+function getLocation() {
   return "Visio GotFit";
 }
 
@@ -132,7 +132,7 @@ export default function AnnoncesPage() {
         annonce.category,
         annonce.type_prestation,
         getPublisherName(annonce),
-        getLocation(annonce),
+        getLocation(),
       ]
         .filter(Boolean)
         .join(" ")
@@ -313,7 +313,7 @@ export default function AnnoncesPage() {
                         <img
                           src={image}
                           alt={getAnnonceTitle(annonce)}
-                          className="h-full w-full object-cover"
+                          className="h-full w-full object-contain"
                         />
                       ) : (
                         <div className="flex h-full w-full items-center justify-center text-orange-700">
@@ -363,7 +363,7 @@ export default function AnnoncesPage() {
                       <div className="mt-5 grid gap-2 text-xs font-bold text-slate-500">
                         <span className="inline-flex items-center gap-2">
                           <MapPin size={15} />
-                          {getLocation(annonce)}
+                          {getLocation()}
                         </span>
                         <span className="inline-flex items-center gap-2">
                           <Clock3 size={15} />

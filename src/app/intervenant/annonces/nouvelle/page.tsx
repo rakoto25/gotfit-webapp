@@ -867,7 +867,7 @@ export default function NewCoachAnnoncePage() {
                       <img
                         src={imagePreview}
                         alt="Aperçu de l’annonce"
-                        className="h-full w-full object-cover"
+                        className="h-full w-full object-contain"
                       />
                     ) : (
                       <div className="grid h-full place-items-center text-center text-slate-400">

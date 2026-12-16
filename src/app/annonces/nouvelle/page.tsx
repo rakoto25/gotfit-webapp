@@ -358,7 +358,7 @@ export default function NewClientAnnoncePage() {
                   <div className="relative aspect-[4/3] bg-gradient-to-br from-orange-100 to-amber-50">
                     {imagePreview ? (
                       // eslint-disable-next-line @next/next/no-img-element
-                      <img src={imagePreview} alt="Aperçu" className="h-full w-full object-cover" />
+                      <img src={imagePreview} alt="Aperçu" className="h-full w-full object-contain" />
                     ) : (
                       <div className="grid h-full place-items-center text-orange-500"><Sparkles size={42} /></div>
                     )}

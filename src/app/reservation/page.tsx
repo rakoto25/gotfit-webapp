@@ -46,15 +46,6 @@ import {
   syncPaymentStatus,
 } from "@/lib/marketplace";
 
-function getToday() {
-  const now = new Date();
-  const year = now.getFullYear();
-  const month = String(now.getMonth() + 1).padStart(2, "0");
-  const day = String(now.getDate()).padStart(2, "0");
-
-  return `${year}-${month}-${day}`;
-}
-
 const weekdayKeys = [
   "sunday",
   "monday",
@@ -156,7 +147,7 @@ function getCoachName(annonce?: Annonce | null) {
   );
 }
 
-function getLocation(_annonce?: Annonce | null) {
+function getLocation() {
   return "Visio GotFit";
 }
 
@@ -657,7 +648,7 @@ function ReservationContent() {
                               </span>
                               <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2">
                                 <MapPin size={14} />
-                                {getLocation(annonce)}
+                                {getLocation()}
                               </span>
                               <span className="inline-flex items-center gap-2 rounded-full bg-white px-3 py-2">
                                 <Clock3 size={14} />

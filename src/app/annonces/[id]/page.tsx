@@ -1,5 +1,4 @@
 "use client";
-import { PublicTurnstile } from "@/components/security/PublicTurnstile";
 
 import Link from "next/link";
 import { useParams, useRouter } from "next/navigation";
@@ -41,6 +40,7 @@ import {
   getAssetUrl,
   getMaxParticipants,
   reserveAnnonce,
+  syncPaymentStatus,
 } from "@/lib/marketplace";
 
 function isClientRequest(annonce: Annonce | null) {
@@ -67,7 +67,7 @@ function getPriceLabel(annonce: Annonce | null) {
   return formatMoney(annonce?.price);
 }
 
-function getLocation(_annonce: Annonce | null) {
+function getLocation() {
   return "Visio GotFit";
 }
 
@@ -158,6 +158,7 @@ function CheckoutForm({
 }) {
   const stripe = useStripe();
   const elements = useElements();
+  const router = useRouter();
   const [processing, setProcessing] = useState(false);
   const [error, setError] = useState("");
 
@@ -175,11 +176,22 @@ function CheckoutForm({
         confirmParams: {
           return_url: `${window.location.origin}${process.env.NEXT_PUBLIC_BASE_PATH || ""}/reservations?payment=success&reservation=${reservation.id}`,
         },
+        redirect: "if_required",
       });
 
       if (result.error) {
         setError(result.error.message || "Paiement refusé.");
+        return;
       }
+
+      if (result.paymentIntent?.status === "succeeded") {
+        await syncPaymentStatus(result.paymentIntent.id);
+        router.replace(`/reservations?payment=succeeded&reservation=${reservation.id}`);
+      } else if (result.paymentIntent?.status === "processing") {
+        router.replace(`/reservations?payment=processing&reservation=${reservation.id}`);
+      }
+    } catch (err) {
+      setError(getErrorMessage(err, "Le paiement est confirmé par Stripe, mais sa synchronisation a échoué. Actualisez vos réservations."));
     } finally {
       setProcessing(false);
     }
@@ -246,8 +258,6 @@ export default function AnnonceDetailPage() {
   const [reservationDate, setReservationDate] = useState("");
   const [reservationTime, setReservationTime] = useState("");
   const [note, setNote] = useState("");
-  const [turnstileToken, setTurnstileToken] = useState("");
-  const [turnstileResetKey, setTurnstileResetKey] = useState(0);
 
   const [loading, setLoading] = useState(true);
   const [submitting, setSubmitting] = useState(false);
@@ -333,7 +343,6 @@ export default function AnnonceDetailPage() {
           reservation_date: reservationDate,
           reservation_time: reservationTime,
           note: note.trim(),
-          turnstile_token: turnstileToken,
         });
 
         setReservation(createdReservation);
@@ -352,8 +361,6 @@ export default function AnnonceDetailPage() {
           : detail
       );
     } finally {
-      setTurnstileToken("");
-      setTurnstileResetKey((value) => value + 1);
       setSubmitting(false);
     }
   }
@@ -394,7 +401,7 @@ export default function AnnonceDetailPage() {
                     <img
                       src={image}
                       alt={getAnnonceTitle(annonce)}
-                      className="h-full w-full object-cover"
+                      className="h-full w-full object-contain"
                     />
                   ) : (
                     <div className="flex h-full w-full items-center justify-center text-orange-700">
@@ -422,7 +429,7 @@ export default function AnnonceDetailPage() {
                     </span>
                     <span className="inline-flex items-center gap-2 rounded-full bg-slate-50 px-4 py-2">
                       <MapPin size={16} />
-                      {getLocation(annonce)}
+                      {getLocation()}
                     </span>
                     <span className="inline-flex items-center gap-2 rounded-full bg-slate-50 px-4 py-2">
                       <Clock3 size={16} />
@@ -621,9 +628,6 @@ export default function AnnonceDetailPage() {
                       />
                     </div>
 
-                    {!reservation && (
-                      <PublicTurnstile onToken={setTurnstileToken} resetKey={turnstileResetKey} />
-                    )}
                     <button
                       type="submit"
                       disabled={submitting || !reservationDate || !reservationTime || !availableDates.length || !availableStartTimes.length}

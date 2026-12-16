@@ -658,7 +658,7 @@ export function isReservationPaid(reservation: Reservation) {
   );
 }
 
-export function isReservationOnline(_reservation: Reservation) {
+export function isReservationOnline() {
   // GotFit fonctionne désormais exclusivement en visioconférence.
   return true;
 }
@@ -667,7 +667,7 @@ export function canAccessReservationVisio(reservation: Reservation) {
   const status = reservation.prestation_status || reservation.status || "";
   return (
     isReservationPaid(reservation) &&
-    isReservationOnline(reservation) &&
+    isReservationOnline() &&
     Boolean(reservation.visio_session_id || reservation.visio_session?.id) &&
     Boolean(reservation.visio_session?.join_url || reservation.visio_session?.link_created_at) &&
     !["cancelled", "annulee", "refunded", "remboursee"].includes(status)
