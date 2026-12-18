@@ -20,6 +20,7 @@ import {
 import Footer from "@/components/layout/Footer";
 import Header from "@/components/layout/Header";
 import HomeHeroActions from "@/components/home/HomeHeroActions";
+import UpcomingVisioButton from "@/components/home/UpcomingVisioButton";
 
 const trustPoints = [
   { icon: BadgeCheck, label: "Profils coach vérifiés" },
@@ -81,6 +82,7 @@ export default function HomePage() {
   return (
     <main className="min-h-screen bg-[var(--canvas)] text-[var(--ink)]">
       <Header />
+      <UpcomingVisioButton />
 
       <section className="relative overflow-hidden px-4 pb-20 pt-36 sm:px-6 lg:pb-28 lg:pt-40">
         <div className="pointer-events-none absolute left-[-10rem] top-20 h-[30rem] w-[30rem] rounded-full bg-[var(--brand)]/12 blur-3xl" />
