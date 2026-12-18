@@ -15,6 +15,7 @@ import {
   RefreshCw,
   ShieldAlert,
   UserX,
+  Video,
   WalletCards,
   XCircle,
 } from "lucide-react";
@@ -69,7 +70,7 @@ function formatDateTime(value?: string | null) {
 }
 
 function localDateTimeMinimum() {
-  const date = new Date(Date.now() + 60_000);
+  const date = new Date(Date.now() + 5 * 60_000);
   const offset = date.getTimezoneOffset() * 60_000;
   return new Date(date.getTime() - offset).toISOString().slice(0, 16);
 }
@@ -255,6 +256,9 @@ function PacksContent() {
                                 <div className="mt-4 flex flex-wrap gap-2">
                                   {isCoach && session.status === "pending" && !session.scheduled_at && (
                                     <><input type="datetime-local" min={localDateTimeMinimum()} value={scheduleValues[session.id] || ""} onChange={(event) => setScheduleValues((values) => ({ ...values, [session.id]: event.target.value }))} className="rounded-xl border border-orange-200 bg-white px-3 py-2 text-xs font-bold text-slate-700" /><button type="button" onClick={() => handleSchedule(session)} disabled={busy} className="inline-flex items-center gap-2 rounded-full bg-orange-600 px-4 py-2 text-xs font-black text-white"><Clock3 size={15} /> Planifier</button></>
+                                  )}
+                                  {session.status === "pending" && session.scheduled_at && session.visio_session?.id && (
+                                    <Link href={`/visio/${session.visio_session.id}?auto=1`} className="inline-flex items-center gap-2 rounded-full bg-orange-600 px-4 py-2 text-xs font-black text-white"><Video size={15} /> {isCoach ? "Lancer la visio" : "Rejoindre la visio"}</Link>
                                   )}
                                   {isCoach && session.status === "pending" && session.scheduled_at && sessionPassed && <button type="button" onClick={() => void runAction(session.id, () => completePackSession(session.id), "Séance déclarée réalisée.")} disabled={busy} className="inline-flex items-center gap-2 rounded-full bg-emerald-600 px-4 py-2 text-xs font-black text-white"><CheckCircle2 size={15} /> Déclarer réalisée</button>}
                                   {isCoach && session.status === "pending" && session.scheduled_at && noShowCanBeRequested && <button type="button" onClick={() => handleNoShow(session)} disabled={busy} title="L’API applique le délai de grâce configuré par GotFit." className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-white px-4 py-2 text-xs font-black text-red-700"><UserX size={15} /> Client absent</button>}

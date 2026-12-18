@@ -204,6 +204,12 @@ export type PackSession = {
   dispute_reason?: string | null;
   stripe_transfer_id?: string | null;
   transferred_at?: string | null;
+  visio_session_id?: number | null;
+  visio_session?: {
+    id: number;
+    status?: string | null;
+    start_at?: string | null;
+  } | null;
   cancellations?: PackSessionCancellation[];
 };
 

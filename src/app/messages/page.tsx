@@ -26,7 +26,7 @@ import {
 import Header from "@/components/layout/Header";
 import Footer from "@/components/layout/Footer";
 import OfferCard from "@/components/marketplace/OfferCard";
-import { getCurrentUser, getToken } from "@/lib/auth";
+import { getCurrentUser, getToken, hasRole } from "@/lib/auth";
 import {
   Conversation,
   MessageContact,
@@ -64,11 +64,11 @@ const reactionOptions: Array<{
   label: string;
 }> = [
   { value: "like", label: "J'aime" },
-  { value: "love", label: "Love" },
-  { value: "haha", label: "Haha" },
-  { value: "wow", label: "Wow" },
+  { value: "love", label: "J’adore" },
+  { value: "haha", label: "Rire" },
+  { value: "wow", label: "Surpris" },
   { value: "sad", label: "Triste" },
-  { value: "angry", label: "Colere" },
+  { value: "angry", label: "Colère" },
 ];
 
 function getErrorMessage(error: unknown, fallback: string) {
@@ -140,6 +140,7 @@ function MessagesContent() {
   const offerCreationInFlight = useRef(false);
 
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
+  const [canCreateOffers, setCanCreateOffers] = useState(false);
   const [contacts, setContacts] = useState<MessageContact[]>([]);
   const [conversations, setConversations] = useState<Conversation[]>([]);
   const [activeConversation, setActiveConversation] =
@@ -264,7 +265,11 @@ function MessagesContent() {
         return;
       }
 
-      setCurrentUserId(getCurrentUser()?.id || null);
+      const currentUser = getCurrentUser();
+      setCurrentUserId(currentUser?.id || null);
+      setCanCreateOffers(
+        hasRole(currentUser, "intervenant") || hasRole(currentUser, "coach")
+      );
 
       try {
         setLoading(true);
@@ -736,7 +741,7 @@ function MessagesContent() {
                     </div>
 
                     <div className="flex items-center gap-2">
-                      {activeConversation.intervenant_id === currentUserId && (
+                      {canCreateOffers && (
                         <button
                           type="button"
                           onClick={() => setOfferOpen(true)}

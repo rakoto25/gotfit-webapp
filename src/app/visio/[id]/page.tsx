@@ -11,6 +11,7 @@ import {
 import {
   useParams,
   useRouter,
+  useSearchParams,
 } from "next/navigation";
 
 import {
@@ -359,6 +360,8 @@ export default function VisioDetailPage() {
     }>();
 
   const router = useRouter();
+  const searchParams = useSearchParams();
+  const autoJoinRequested = searchParams.get("auto") === "1";
 
   const rawSessionId =
     params?.id;
@@ -450,6 +453,8 @@ export default function VisioDetailPage() {
     useRef<HTMLDivElement | null>(
       null,
     );
+
+  const autoJoinAttempted = useRef(false);
 
   /* =======================================================
      MODE IMMERSIF / PLEIN ÉCRAN
@@ -621,11 +626,8 @@ export default function VisioDetailPage() {
       if (!authToken) {
         setLoading(false);
 
-        router.replace(
-          `/auth/login?redirect=${encodeURIComponent(
-            `/visio/${sessionId}`,
-          )}`,
-        );
+        const destination = `/visio/${sessionId}${autoJoinRequested ? "?auto=1" : ""}`;
+        router.replace(`/auth/login?redirect=${encodeURIComponent(destination)}`);
 
         return;
       }
@@ -667,6 +669,7 @@ export default function VisioDetailPage() {
       authToken,
       router,
       sessionId,
+      autoJoinRequested,
     ]);
 
   useEffect(() => {
@@ -1169,6 +1172,30 @@ export default function VisioDetailPage() {
       },
     );
   }
+
+  useEffect(() => {
+    if (
+      !autoJoinRequested ||
+      loading ||
+      !session ||
+      credentials ||
+      action ||
+      autoJoinAttempted.current ||
+      (!canStart && !canJoin)
+    ) {
+      return;
+    }
+
+    autoJoinAttempted.current = true;
+    const timer = window.setTimeout(() => {
+      void (canStart ? startRoom() : joinRoom());
+    }, 0);
+
+    return () => window.clearTimeout(timer);
+    // Les fonctions d’action utilisent l’état courant de la séance et ne doivent
+    // être lancées qu’une fois lors d’une arrivée depuis un pack planifié.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [action, autoJoinRequested, canJoin, canStart, credentials, loading, session]);
 
   async function endRoom(): Promise<void> {
     if (!canEnd) {
