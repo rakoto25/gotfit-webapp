@@ -213,6 +213,20 @@ export type PackSession = {
   cancellations?: PackSessionCancellation[];
 };
 
+export type PackRefundRequest = {
+  id: number;
+  pack_id: number;
+  reason: string;
+  status: "pending" | "approved" | "rejected" | string;
+  retention_rate: string | number;
+  refund_amount?: number | null;
+  retained_amount?: number | null;
+  stripe_refund_id?: string | null;
+  admin_note?: string | null;
+  resolved_at?: string | null;
+  created_at?: string | null;
+};
+
 export type Pack = {
   id: number;
   offer_id: number;
@@ -235,6 +249,7 @@ export type Pack = {
   client?: MessageUser | null;
   offer?: Offer | null;
   sessions?: PackSession[];
+  refund_request?: PackRefundRequest | null;
 };
 
 export type Offer = {
@@ -1082,6 +1097,17 @@ export async function fetchPack(packId: string | number) {
   }
 
   return payload.pack;
+}
+
+export async function requestPackRefund(packId: string | number, reason: string) {
+  return apiRequest<{ refund_request?: PackRefundRequest; message?: string }>(
+    `/packs/${packId}/refund-request`,
+    {
+      method: "POST",
+      auth: true,
+      body: { reason },
+    }
+  );
 }
 
 async function updatePackSession(

@@ -20,9 +20,7 @@ type HomeSessionSummary = {
 
 function summarizeSessions(packs: Pack[], currentUserId: number): HomeSessionSummary {
   const oldestAccessibleTime = Date.now() - 2 * 60 * 60 * 1000;
-  const activePacks = packs.filter(
-    (pack) => !["refunded", "partially_refunded"].includes(pack.status)
-  );
+  const activePacks = packs.filter((pack) => pack.status === "active");
   const pendingCoachSessions = activePacks
     .filter((pack) => Number(pack.coach_id) === currentUserId)
     .flatMap((pack) => pack.sessions || [])

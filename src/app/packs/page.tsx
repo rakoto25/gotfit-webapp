@@ -13,6 +13,7 @@ import {
   MessageCircleMore,
   PackageCheck,
   RefreshCw,
+  RotateCcw,
   ShieldAlert,
   UserX,
   Video,
@@ -31,6 +32,7 @@ import {
   fetchPacks,
   fetchWallet,
   formatMinorMoney,
+  requestPackRefund,
   schedulePackSession,
   validatePackSession,
   type Pack,
@@ -43,6 +45,7 @@ const statusLabels: Record<string, string> = {
   active: "Actif",
   completed: "Terminé",
   disputed: "Contesté",
+  refund_requested: "Remboursement demandé",
   refunded: "Remboursé",
   partially_refunded: "Remboursé partiellement",
   pending: "Disponible",
@@ -92,6 +95,7 @@ function PacksContent() {
   const [scheduleValues, setScheduleValues] = useState<Record<number, string>>({});
   const [loading, setLoading] = useState(true);
   const [actionLoadingIds, setActionLoadingIds] = useState<Set<number>>(() => new Set());
+  const [refundLoadingPackId, setRefundLoadingPackId] = useState<number | null>(null);
   const [error, setError] = useState("");
   const [success, setSuccess] = useState("");
   const [currentUserId, setCurrentUserId] = useState<number | null>(null);
@@ -194,6 +198,34 @@ function PacksContent() {
     void runAction(session.id, () => validatePackSession(session.id), "Séance validée; le reversement coach est lancé.");
   }
 
+  async function handleRefundRequest(pack: Pack) {
+    const reason = window.prompt(
+      "Expliquez pourquoi vous demandez le remboursement (10 caractères minimum) :",
+      "Le coach ne répond pas et aucune séance n’a été réalisée."
+    );
+    if (reason === null) return;
+    if (reason.trim().length < 10) {
+      setError("Le motif doit contenir au moins 10 caractères.");
+      return;
+    }
+    if (!window.confirm(
+      "Transmettre cette demande à l’administrateur ? En cas d’acceptation, 0,5 % du paiement Stripe sera retenu (arrondi au centime)."
+    )) return;
+
+    try {
+      setRefundLoadingPackId(pack.id);
+      setError("");
+      setSuccess("");
+      const result = await requestPackRefund(pack.id, reason.trim());
+      setSuccess(result.message || "Demande de remboursement transmise à l’administrateur.");
+      await loadData();
+    } catch (err) {
+      setError(getErrorMessage(err, "Impossible d’envoyer la demande de remboursement."));
+    } finally {
+      setRefundLoadingPackId(null);
+    }
+  }
+
   return (
     <>
       <Header />
@@ -222,6 +254,9 @@ function PacksContent() {
                     const isCoach = currentUserId === pack.coach_id;
                     const otherUser = isCoach ? pack.client : pack.coach;
                     const paidSessions = (pack.sessions || []).filter((session) => session.status === "paid").length;
+                    const canRequestRefund = !isCoach && pack.status === "active" &&
+                      Number(pack.amount_transferred || 0) === 0 &&
+                      (pack.sessions || []).every((session) => ["pending", "cancelled"].includes(session.status));
 
                     return (
                       <article key={pack.id} className={`rounded-[2.5rem] bg-white p-6 shadow-[0_20px_70px_rgba(249,115,22,0.1)] sm:p-8 ${pack.id === highlightedPackId ? "ring-2 ring-orange-500" : ""}`}>
@@ -235,6 +270,17 @@ function PacksContent() {
                         </div>
 
                         <div className="mt-5 h-2 overflow-hidden rounded-full bg-slate-100"><div className="h-full rounded-full bg-emerald-500 transition-all" style={{ width: `${pack.session_count ? (paidSessions / pack.session_count) * 100 : 0}%` }} /></div>
+
+                        {pack.refund_request && (
+                          <div className={`mt-5 rounded-2xl border p-4 text-xs font-bold leading-5 ${pack.refund_request.status === "approved" ? "border-emerald-200 bg-emerald-50 text-emerald-800" : pack.refund_request.status === "rejected" ? "border-red-200 bg-red-50 text-red-800" : "border-amber-200 bg-amber-50 text-amber-800"}`}>
+                            <strong className="block text-sm font-black">
+                              {pack.refund_request.status === "approved" ? "Remboursement accepté" : pack.refund_request.status === "rejected" ? "Remboursement refusé" : "Demande de remboursement en cours"}
+                            </strong>
+                            <span>{pack.refund_request.reason}</span>
+                            {pack.refund_request.status === "approved" && <span className="mt-1 block">Remboursé : {formatMinorMoney(pack.refund_request.refund_amount || 0, pack.currency)} · retenue plateforme : {formatMinorMoney(pack.refund_request.retained_amount || 0, pack.currency)}</span>}
+                            {pack.refund_request.admin_note && <span className="mt-1 block">Réponse admin : {pack.refund_request.admin_note}</span>}
+                          </div>
+                        )}
 
                         <div className="mt-6 grid gap-4">
                           {(pack.sessions || []).map((session) => {
@@ -272,7 +318,10 @@ function PacksContent() {
                           })}
                         </div>
 
-                        {pack.offer?.conversation_id && <Link href={`/messages?conversation_id=${pack.offer.conversation_id}`} className="mt-5 inline-flex items-center gap-2 rounded-full bg-slate-950 px-5 py-3 text-sm font-black text-white"><MessageCircleMore size={17} /> Ouvrir la conversation</Link>}
+                        <div className="mt-5 flex flex-wrap gap-3">
+                          {pack.offer?.conversation_id && <Link href={`/messages?conversation_id=${pack.offer.conversation_id}`} className="inline-flex items-center gap-2 rounded-full bg-slate-950 px-5 py-3 text-sm font-black text-white"><MessageCircleMore size={17} /> Ouvrir la conversation</Link>}
+                          {canRequestRefund && !pack.refund_request && <button type="button" onClick={() => void handleRefundRequest(pack)} disabled={refundLoadingPackId === pack.id} className="inline-flex items-center gap-2 rounded-full border border-red-200 bg-white px-5 py-3 text-sm font-black text-red-700 disabled:opacity-60"><RotateCcw size={17} /> {refundLoadingPackId === pack.id ? "Envoi…" : "Demander un remboursement"}</button>}
+                        </div>
                       </article>
                     );
                   })}
