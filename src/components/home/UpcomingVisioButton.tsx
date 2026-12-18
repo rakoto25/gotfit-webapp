@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { CalendarClock, Video } from "lucide-react";
+import { CalendarClock, ListChecks, Video } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { getCurrentUser, getToken } from "@/lib/auth";
@@ -13,11 +13,24 @@ type UpcomingSession = {
   isCoach: boolean;
 };
 
-function findUpcomingSession(packs: Pack[], currentUserId: number): UpcomingSession | null {
-  const oldestAccessibleTime = Date.now() - 2 * 60 * 60 * 1000;
+type HomeSessionSummary = {
+  upcoming: UpcomingSession | null;
+  pendingCoachSessions: number;
+};
 
-  return packs
-    .filter((pack) => !["refunded", "partially_refunded"].includes(pack.status))
+function summarizeSessions(packs: Pack[], currentUserId: number): HomeSessionSummary {
+  const oldestAccessibleTime = Date.now() - 2 * 60 * 60 * 1000;
+  const activePacks = packs.filter(
+    (pack) => !["refunded", "partially_refunded"].includes(pack.status)
+  );
+  const pendingCoachSessions = activePacks
+    .filter((pack) => Number(pack.coach_id) === currentUserId)
+    .flatMap((pack) => pack.sessions || [])
+    .filter((session) =>
+      ["pending", "awaiting_client_confirmation"].includes(session.status)
+    ).length;
+
+  const upcoming = activePacks
     .flatMap((pack) =>
       (pack.sessions || []).map((session) => ({
         pack,
@@ -42,6 +55,8 @@ function findUpcomingSession(packs: Pack[], currentUserId: number): UpcomingSess
         new Date(first.session.scheduled_at || 0).getTime() -
         new Date(second.session.scheduled_at || 0).getTime()
     )[0] || null;
+
+  return { upcoming, pendingCoachSessions };
 }
 
 function formatSchedule(value?: string | null) {
@@ -57,7 +72,10 @@ function formatSchedule(value?: string | null) {
 }
 
 export default function UpcomingVisioButton() {
-  const [upcoming, setUpcoming] = useState<UpcomingSession | null>(null);
+  const [summary, setSummary] = useState<HomeSessionSummary>({
+    upcoming: null,
+    pendingCoachSessions: 0,
+  });
 
   useEffect(() => {
     let cancelled = false;
@@ -66,15 +84,15 @@ export default function UpcomingVisioButton() {
       const token = getToken();
       const user = getCurrentUser();
       if (!token || !user?.id) {
-        if (!cancelled) setUpcoming(null);
+        if (!cancelled) setSummary({ upcoming: null, pendingCoachSessions: 0 });
         return;
       }
 
       try {
         const packs = await fetchPacks();
-        if (!cancelled) setUpcoming(findUpcomingSession(packs, Number(user.id)));
+        if (!cancelled) setSummary(summarizeSessions(packs, Number(user.id)));
       } catch {
-        if (!cancelled) setUpcoming(null);
+        if (!cancelled) setSummary({ upcoming: null, pendingCoachSessions: 0 });
       }
     }
 
@@ -90,29 +108,54 @@ export default function UpcomingVisioButton() {
     };
   }, []);
 
-  const visioSessionId = upcoming?.session.visio_session?.id;
-  if (!visioSessionId) return null;
+  const visioSessionId = summary.upcoming?.session.visio_session?.id;
+  if (!visioSessionId && summary.pendingCoachSessions === 0) return null;
 
-  const { session, pack, isCoach } = upcoming;
+  const upcoming = summary.upcoming;
 
   return (
-    <Link
-      href={`/visio/${visioSessionId}?auto=1`}
-      aria-label={isCoach ? "Lancer la prochaine visio" : "Rejoindre la prochaine visio"}
-      className="fixed bottom-40 right-4 z-50 flex max-w-[calc(100vw-2rem)] items-center gap-3 rounded-2xl border border-orange-200 bg-white px-4 py-3 text-slate-950 shadow-2xl shadow-orange-950/20 transition hover:-translate-y-0.5 hover:border-orange-300 sm:bottom-24 sm:right-7"
-    >
-      <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-orange-600 text-white">
-        <Video aria-hidden="true" size={21} />
-      </span>
-      <span className="min-w-0">
-        <strong className="block truncate text-sm font-black">
-          {isCoach ? "Lancer la visio" : "Rejoindre la visio"}
-        </strong>
-        <span className="mt-0.5 flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
-          <CalendarClock aria-hidden="true" size={13} />
-          {formatSchedule(session.scheduled_at)} · {pack.offer?.title || `Séance ${session.sequence}`}
-        </span>
-      </span>
-    </Link>
+    <div className="fixed bottom-40 right-4 z-50 grid max-w-[calc(100vw-2rem)] gap-2 sm:bottom-24 sm:right-7">
+      {summary.pendingCoachSessions > 0 && (
+        <Link
+          href="/packs"
+          aria-label={`Voir ${summary.pendingCoachSessions} ${summary.pendingCoachSessions === 1 ? "séance en attente" : "séances en attente"}`}
+          className="flex items-center gap-3 rounded-2xl border border-slate-200 bg-slate-950 px-4 py-3 text-white shadow-2xl shadow-slate-950/20 transition hover:-translate-y-0.5 hover:bg-slate-800"
+        >
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-white/10">
+            <ListChecks aria-hidden="true" size={21} />
+          </span>
+          <span>
+            <strong className="block text-sm font-black">Mes séances en attente</strong>
+            <span className="mt-0.5 block text-[11px] font-bold text-slate-300">
+              {summary.pendingCoachSessions} à planifier ou valider
+            </span>
+          </span>
+        </Link>
+      )}
+
+      {visioSessionId && upcoming && (
+        <Link
+          href={`/visio/${visioSessionId}?auto=1`}
+          aria-label={
+            upcoming.isCoach ? "Lancer la prochaine visio" : "Rejoindre la prochaine visio"
+          }
+          className="flex items-center gap-3 rounded-2xl border border-orange-200 bg-white px-4 py-3 text-slate-950 shadow-2xl shadow-orange-950/20 transition hover:-translate-y-0.5 hover:border-orange-300"
+        >
+          <span className="grid h-11 w-11 shrink-0 place-items-center rounded-xl bg-orange-600 text-white">
+            <Video aria-hidden="true" size={21} />
+          </span>
+          <span className="min-w-0">
+            <strong className="block truncate text-sm font-black">
+              {upcoming.isCoach ? "Lancer la visio" : "Rejoindre la visio"}
+            </strong>
+            <span className="mt-0.5 flex items-center gap-1.5 text-[11px] font-bold text-slate-500">
+              <CalendarClock aria-hidden="true" size={13} />
+              {formatSchedule(upcoming.session.scheduled_at)} ·{" "}
+              {upcoming.pack.offer?.title || `Séance ${upcoming.session.sequence}`}
+            </span>
+          </span>
+        </Link>
+      )}
+    </div>
   );
 }

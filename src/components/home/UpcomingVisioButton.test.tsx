@@ -26,6 +26,22 @@ vi.mock("@/lib/marketplace", () => ({
         },
       ],
     },
+    {
+      id: 3,
+      coach_id: 7,
+      client_id: 11,
+      status: "active",
+      offer: { title: "Suivi sportif" },
+      sessions: [
+        {
+          id: 13,
+          sequence: 1,
+          status: "pending",
+          scheduled_at: null,
+          visio_session: null,
+        },
+      ],
+    },
   ]),
 }));
 
@@ -38,5 +54,13 @@ describe("UpcomingVisioButton", () => {
     const link = await screen.findByRole("link", { name: "Rejoindre la prochaine visio" });
     await waitFor(() => expect(link).toHaveAttribute("href", "/visio/44?auto=1"));
     expect(screen.getByText("Coaching personnalisé", { exact: false })).toBeInTheDocument();
+  });
+
+  it("gives the coach a home shortcut to pending sessions", async () => {
+    render(<UpcomingVisioButton />);
+
+    const link = await screen.findByRole("link", { name: "Voir 1 séance en attente" });
+    expect(link).toHaveAttribute("href", "/packs");
+    expect(screen.getByText("1 à planifier ou valider")).toBeInTheDocument();
   });
 });

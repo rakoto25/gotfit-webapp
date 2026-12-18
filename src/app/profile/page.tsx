@@ -39,6 +39,7 @@ import {
 import DocumentUploader, {
   type ExistingDocument,
 } from "@/components/uploads/DocumentUploader";
+import StripeConnectGuide from "@/components/coach/StripeConnectGuide";
 
 import {
   clearAuth,
@@ -3506,6 +3507,8 @@ export default function ProfilePage() {
                     )}
                   </button>
                 </div>
+
+                <StripeConnectGuide />
               </section>
             )}
 
